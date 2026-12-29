@@ -1,101 +1,125 @@
-﻿/***************************
- * Автор: Полудинцев Никита *
- * Вариант: 23              *
- * Название: Лаб 9          *
- ***************************/
+﻿/*************************************
+* Автор:   Полудинцев Никита         *
+* Задание: Классы и объекты          *
+* Вариант: 23                        *
+*************************************/
 
 #include <iostream>
 #include <string>
+#include <sstream>
 #include <limits>
+
 using namespace std;
 
 class App {
 private:
-    string name;
-    int count;
+  string appName;
+  int entryCount;
 
 public:
-    App(string appName, int appCount)
-        : name(appName), count(appCount) {
-    }
+  App(string initialName, int initialCount) : appName(initialName), entryCount(initialCount) {
+  }
 
-    string getName() {
-        return name;
-    }
+  string getName() {
+    return appName;
+  }
 
-    int getCount() {
-        return count;
-    }
+  int getCount() {
+    return entryCount;
+  }
 
-    void addEntry() {
-        count++;
-    }
+  void addEntry() {
+    ++entryCount;
+  }
 
-    virtual string describe() {
-        return name + ", entries: " + to_string(count);
-    }
+  virtual string describe() {
+    return appName + ", entries: " + to_string(entryCount);
+  }
 
-    virtual ~App() = default;
+  virtual ~App() = default;
 };
+
 class HabitTracker : public App {
 private:
-    string habit;
+  string habitName;
 
 public:
-    HabitTracker(string name, int count, string habitName)
-        : App(name, count), habit(habitName) {
-    }
+  HabitTracker(string initialName, int initialCount, string initialHabit)
+    : App(initialName, initialCount), habitName(initialHabit) {
+  }
 
-    string getHabit() {
-        return habit;
-    }
+  string getHabit() {
+    return habitName;
+  }
 
-    string describe() override {
-        return "HabitTracker: " + getName()
-            + ", entries: " + to_string(getCount())
-            + ", habit: " + getHabit();
-    }
+  string describe() override {
+    return "HabitTracker: " + getName() + ", entries: "
+      + to_string(getCount()) + ", habit: " + getHabit();
+  }
 };
 
-void printCard(App& app) {
-    cout << app.describe() << endl;
+bool readTrackerData(string trackerLabel, string& trackerName, int& entryCount, string& habitName) {
+  string countText;
+  istringstream countInput;
+  char extraSymbol;
+
+  cout << trackerLabel << "\nApp name: ";
+  if (!getline(cin, trackerName) || trackerName.empty()) {
+    return false;
+  }
+
+  cout << "Entries: ";
+  if (!getline(cin, countText)) {
+    return false;
+  }
+
+  countInput.str(countText);
+
+  // Reject non-numeric characters remaining after the integer.
+  if (!(countInput >> entryCount) || entryCount < 0 || (countInput >> extraSymbol)) {
+    return false;
+  }
+
+  cout << "Habit: ";
+  if (!getline(cin, habitName) || habitName.empty()) {
+    return false;
+  }
+
+  return true;
 }
+
+void printCard(App& app) {
+  // A reference to App preserves the derived object's virtual behavior.
+  cout << app.describe() << endl;
+}
+
 int main() {
-    string firstName, firstHabit;
-    string secondName, secondHabit;
-    int firstCount;
-    int secondCount = 0;
+  string firstName, firstHabit;
+  string secondName, secondHabit;
+  int firstCount;
+  int secondCount;
 
-    cout << "First app name: ";
-    getline(cin, firstName);
+  if (!readTrackerData("First tracker", firstName, firstCount, firstHabit)) {
+    cout << "Invalid tracker data";
+    return 1;
+  }
 
-    cout << "Entries: ";
-    cin >> firstCount;
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+  if (!readTrackerData("Second tracker", secondName, secondCount, secondHabit)) {
+    cout << "Invalid tracker data";
+    return 1;
+  }
 
-    cout << "Habit: ";
-    getline(cin, firstHabit);
+  if (firstCount == numeric_limits<int>::max()) {
+    cout << "Too many entries to add another";
+    return 1;
+  }
 
-    cout << "Second app name: ";
-    getline(cin, secondName);
+  HabitTracker firstTracker(firstName, firstCount, firstHabit);
+  HabitTracker secondTracker(secondName, secondCount, secondHabit);
 
-    cout << "Entries: ";
-    cin >> secondCount;
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+  firstTracker.addEntry();
+  printCard(firstTracker);
+  printCard(secondTracker);
 
-    cout << "Habit: ";
-    getline(cin, secondHabit);
-
-    HabitTracker first(firstName, firstCount, firstHabit);
-    HabitTracker second(secondName, secondCount, secondHabit);
-
-    cout << first.getHabit() << endl;
-    cout << second.getHabit() << endl;
-
-    first.addEntry();
-
-    printCard(first);
-    printCard(second);
-
-    return 0;
+  return 0;
 }
