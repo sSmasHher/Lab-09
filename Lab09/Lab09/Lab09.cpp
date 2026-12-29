@@ -76,10 +76,10 @@ int main() {
     cout << "Habit: ";
     getline(cin, firstHabit);
 
-    cout << "Second app name:";
+    cout << "Second app name: ";
     getline(cin, secondName);
 
-    cout << "Entries:";
+    cout << "Entries: ";
     cin >> secondCount;
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
