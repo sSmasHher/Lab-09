@@ -7,7 +7,6 @@
 #include <iostream>
 #include <string>
 #include <sstream>
-#include <limits>
 
 using namespace std;
 
@@ -59,6 +58,7 @@ public:
 };
 
 bool readTrackerData(string trackerLabel, string& trackerName, int& entryCount, string& habitName) {
+  const int maxEntryCount = 1000;
   string countText;
   istringstream countInput;
   char extraSymbol;
@@ -76,7 +76,8 @@ bool readTrackerData(string trackerLabel, string& trackerName, int& entryCount, 
   countInput.str(countText);
 
   // Reject non-numeric characters remaining after the integer.
-  if (!(countInput >> entryCount) || entryCount < 0 || (countInput >> extraSymbol)) {
+  if (!(countInput >> entryCount) || entryCount < 0 || entryCount > maxEntryCount
+    || (countInput >> extraSymbol)) {
     return false;
   }
 
@@ -109,13 +110,11 @@ int main() {
     return 1;
   }
 
-  if (firstCount == numeric_limits<int>::max()) {
-    cout << "Too many entries to add another";
-    return 1;
-  }
-
   HabitTracker firstTracker(firstName, firstCount, firstHabit);
   HabitTracker secondTracker(secondName, secondCount, secondHabit);
+
+  cout << "First habit: " << firstTracker.getHabit()
+    << "\nSecond habit: " << secondTracker.getHabit() << endl;
 
   firstTracker.addEntry();
   printCard(firstTracker);
