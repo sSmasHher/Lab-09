@@ -58,7 +58,7 @@ public:
 };
 
 bool readTrackerData(string trackerLabel, string& trackerName, int& entryCount, string& habitName) {
-  const int maxEntryCount = 1000;
+  constexpr int maxEntryCount = 1000;
   string countText;
   istringstream countInput;
   char extraSymbol;
